@@ -5,6 +5,10 @@ import streamlit as st
 import hashlib
 import uuid
 import pandas as pd
+from app_datetime_manager import (
+    handle_datetime_question,
+    get_datetime_context
+)
 from dotenv import load_dotenv
 from pypdf import PdfReader
 from docx import Document as DocxDocument
@@ -330,16 +334,27 @@ if question:
 
         with st.spinner("Thinking..."):
 
-            resolved_question = resolve_context(
-                question,
-                st.session_state.chat_history,
-                llm
-            )
+                        # Check direct date and time questions first
+
+            datetime_answer = handle_datetime_question(question)
+
+            if datetime_answer is not None:
+
+                resolved_question = question
+                query_type = "datetime"
+
+            else:
+
+                resolved_question = resolve_context(
+                    question,
+                    st.session_state.chat_history,
+                    llm
+                )
+
+                query_type = classify_question(resolved_question)
 
             print("Original Question:", question)
             print("Resolved Question:", resolved_question)
-
-            query_type = classify_question(resolved_question)
             print("Selected Agent:", query_type)
 
             document_required_workflows = [
@@ -348,12 +363,19 @@ if question:
                 "document_count",
                 "document_names",
             ]
+            if query_type == "datetime":
 
-            if (
+                answer = datetime_answer
+
+                retrieved_context = ""
+                memory_context = ""
+
+            elif (
                 query_type in document_required_workflows
                 and
                 not st.session_state.uploaded_file_names
             ):
+            
 
                 answer = (
                     "This request requires uploaded documents. "
@@ -541,6 +563,8 @@ CONTENT:
                 # =================================================
 
                 master_context = f"""
+Runtime Date and Time:
+{get_datetime_context()}
 
 Uploaded Documents:
 {unique_documents}
@@ -706,7 +730,8 @@ Question:
 
                         prompt = f"""
 You are a Senior QA AI Assistant.
-
+Runtime Date and Time:
+{get_datetime_context()}
 Use uploaded documents if relevant.
 
 Conversation History:
@@ -726,7 +751,8 @@ Question:
 
                         prompt = f"""
 You are a friendly AI QA Assistant.
-
+Runtime Date and Time:
+{get_datetime_context()}
 If the user is chatting casually, respond naturally.
 
 If the user asks QA or software testing questions, answer using your QA knowledge.
@@ -783,7 +809,9 @@ Question:
             # =================================================
             # SAVE MEMORY
             # =================================================
+        # Do not persist temporary date/time information
 
+        if query_type != "datetime":
             save_memory(question, answer)
 
             save_memory_to_vector_db(question, answer)

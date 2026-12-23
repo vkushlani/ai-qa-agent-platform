@@ -18,3 +18,4 @@ opentelemetry-exporter-otlp==1.25.0
 tavily-python
 pymupdf
 pillow
+tzdata

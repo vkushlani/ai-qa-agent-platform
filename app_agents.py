@@ -3,6 +3,7 @@ import streamlit as st
 from pathlib import Path
 from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
+from app_datetime_manager import get_datetime_context
 from tools import web_search
 from app_tools import (
     save_test_cases,
@@ -437,9 +438,26 @@ def web_search_agent(context, question):
     prompt = f"""
 You are a live web research assistant.
 
-Use the live web search results below to answer the user's question.
+Runtime Date and Time:
+{get_datetime_context()}
 
-If the results include titles, URLs, or snippets, summarize them clearly.
+Use the live web search results below to answer
+the user's question.
+
+For questions involving today, latest, current
+or recent information, use the runtime date
+as the reference date.
+
+Do not use historical conversation dates
+as the current date.
+
+Do not present outdated information as current.
+
+Include relevant source URLs when available.
+
+If the search results do not contain sufficient
+current information, clearly state that the
+information could not be verified.
 
 Web Search Results:
 {search_results}
