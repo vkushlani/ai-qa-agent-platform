@@ -427,7 +427,12 @@ Return:
 
 def web_search_agent(context, question):
 
+    print("Web Search Agent Activated")
+    print("Web Search Query:", question)
+
     search_results = web_search(question)
+
+    print("Web Search Results:", search_results)
 
     prompt = f"""
 You are a live web research assistant.

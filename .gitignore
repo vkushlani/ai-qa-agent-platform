@@ -23,3 +23,14 @@ app_streamlit_full_code.py
 app_streamlit_llm.py
 app_test.py
 app_vector_db.py
+.vscode
+.env
+.streamlit/secrets.toml
+venv/
+.venv/
+__pycache__/
+.vscode/
+vector_db/
+memory_vector_db/
+memory/
+exports/
