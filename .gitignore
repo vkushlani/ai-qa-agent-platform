@@ -34,3 +34,25 @@ vector_db/
 memory_vector_db/
 memory/
 exports/
+# Environment and credentials
+.env
+.streamlit/secrets.toml
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local databases and memory
+memory/
+memory_vector_db/
+vector_db/
+
+# Generated reports
+exports/
+
+# Virtual environments
+venv/
+.venv/
+
+# IDE settings
+.vscode/

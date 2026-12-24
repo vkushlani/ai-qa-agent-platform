@@ -5,13 +5,8 @@ from dotenv import load_dotenv
 from langchain_openai import ChatOpenAI
 from app_datetime_manager import get_datetime_context
 from tools import web_search
-from app_tools import (
-    save_test_cases,
-    save_traceability_report,
-    save_defect_report,
-    save_regression_report,
-    run_mock_login_test
-)
+from app_tools import run_mock_login_test
+
 env_path = Path(__file__).with_name(".env")
 load_dotenv(dotenv_path=env_path)
 
@@ -52,9 +47,7 @@ Question:
 
     response = llm.invoke(prompt)
 
-    file_path = save_test_cases(
-        response.content
-    )
+    
     return response.content
 #     return f"""
 # {response.content}
@@ -96,9 +89,7 @@ Question:
 
     response = llm.invoke(prompt)
 
-    file_path = save_defect_report(
-        response.content
-    )
+    
     return response.content
 #     return f"""
 # {response.content}
@@ -139,9 +130,6 @@ Question:
 
     response = llm.invoke(prompt)
 
-    file_path = save_traceability_report(
-        response.content
-    )
     return response.content
 #     return f"""
 # {response.content}
@@ -181,10 +169,6 @@ Question:
 """
 
     response = llm.invoke(prompt)
-
-    file_path = save_regression_report(
-        response.content
-    )
 
     return response.content
 #     return f"""
@@ -281,9 +265,63 @@ REGRESSION
 
 def automation_agent(question):
 
-    result = run_mock_login_test()
+    query = question.lower()
 
-    return result
+    simulation_keywords = [
+        "mock",
+        "simulate",
+        "simulation",
+        "demo",
+        "demonstration"
+    ]
+
+    if (
+        "login" in query
+        and any(
+            keyword in query
+            for keyword in simulation_keywords
+        )
+    ):
+
+        return run_mock_login_test()
+
+    prompt = f"""
+You are a Senior QA Automation Engineer.
+
+Help the user with their automation testing request.
+
+You can provide:
+
+- Automation test scenarios
+- Selenium automation scripts
+- Java and Python examples
+- Cucumber feature files
+- Step definitions
+- TestNG examples
+- Automation framework recommendations
+- Execution instructions
+- Troubleshooting guidance
+
+IMPORTANT:
+
+You cannot execute actual browser automation tests
+in the current application.
+
+Never claim that a test was executed.
+
+Never report actual PASS or FAIL results unless
+verified execution results are provided by the user.
+
+Clearly distinguish generated automation code,
+simulated results and actual execution results.
+
+Question:
+{question}
+"""
+
+    response = llm.invoke(prompt)
+
+    return response.content
 
 
 # ======================================
@@ -429,11 +467,9 @@ Return:
 def web_search_agent(context, question):
 
     print("Web Search Agent Activated")
-    print("Web Search Query:", question)
+    
 
     search_results = web_search(question)
-
-    print("Web Search Results:", search_results)
 
     prompt = f"""
 You are a live web research assistant.

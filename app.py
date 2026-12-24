@@ -31,10 +31,11 @@ from app_router import classify_question
 from app_agents import coordinator_agent
 from app_context_manager import resolve_context
 from app_memory_manager import (
+    initialize_memory,
     save_memory,
     load_memories,
-    save_memory_to_vector_db,
     retrieve_memory,
+    clear_memory
 )
 from app_document_manager import (
     process_uploaded_documents,
@@ -114,10 +115,20 @@ llm = ChatOpenAI(
 # =====================================================
 # SESSION STATE
 # =====================================================
+# Unique identifier for each user session
 
+if "session_id" not in st.session_state:
+
+    st.session_state.session_id = uuid.uuid4().hex
+
+    print(
+        "New user session created:",
+        st.session_state.session_id
+    )
+initialize_memory()
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
-
+        
 if "uploaded_file_names" not in st.session_state:
     st.session_state.uploaded_file_names = []
 
@@ -293,8 +304,33 @@ else:
 # =====================================================
 # CHAT INPUT
 # =====================================================
+# ======================================
+# CLEAR CONVERSATION AND MEMORY
+# ======================================
+        
+# ======================================
+# CHAT INPUT AND CONVERSATION CONTROLS
+# ======================================
 
-question = st.chat_input("Ask the AI Testing Agent...")
+def reset_conversation():
+
+    st.session_state.chat_history = []
+
+    clear_memory()
+
+
+with st.bottom:
+
+    st.button(
+        "🗑️ Clear Conversation",
+        key="clear_conversation",
+        on_click=reset_conversation,
+        help="Clear conversation history and memory"
+    )
+
+    question = st.chat_input(
+        "Ask the AI Testing Agent..."
+    )
 
 # =====================================================
 # DISPLAY CHAT HISTORY
@@ -353,8 +389,7 @@ if question:
 
                 query_type = classify_question(resolved_question)
 
-            print("Original Question:", question)
-            print("Resolved Question:", resolved_question)
+            
             print("Selected Agent:", query_type)
 
             document_required_workflows = [
@@ -813,8 +848,6 @@ Question:
 
         if query_type != "datetime":
             save_memory(question, answer)
-
-            save_memory_to_vector_db(question, answer)
 
             # =================================================
             # DEBUG SECTIONS
